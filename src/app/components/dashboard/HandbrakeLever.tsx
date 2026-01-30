@@ -1,54 +1,30 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 
-import { useGameLoopState } from '../../contexts/GameLoopContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
+import { useHandbrakeLeverAnimation } from './useHandbrakeLeverAnimation';
+
 interface HandbrakeLeverProps {
-  value: number; // Low-freq fallback
+  value: number;
   isDark?: boolean;
 }
 
-export const HandbrakeLever = ({ value, isDark }: HandbrakeLeverProps) => {
+const VIEWBOX_W = 140;
+const VIEWBOX_H = 128;
+const PIVOT_X = 36;
+const PIVOT_Y = 110;
+
+export const HandbrakeLever: React.FC<HandbrakeLeverProps> = ({ value, isDark }) => {
   const { t } = useLanguage();
-  const latestStateRef = useGameLoopState();
   const leverRef = useRef<SVGGElement>(null);
 
-  const VIEWBOX_W = 140;
-  const VIEWBOX_H = 128;
-  const PIVOT_X = 36;
-  const PIVOT_Y = 110;
-
-  useEffect(() => {
-    if (!latestStateRef) return;
-
-    let rafId: number;
-
-    const loop = () => {
-      if (latestStateRef.current) {
-        const currentVal = latestStateRef.current.handbrakeInput;
-        const currentAngle = 75 - currentVal * 90;
-
-        if (leverRef.current) {
-          leverRef.current.setAttribute(
-            'transform',
-            `rotate(${currentAngle}, ${PIVOT_X}, ${PIVOT_Y})`
-          );
-        }
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-
-    rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
-  }, [latestStateRef]);
+  useHandbrakeLeverAnimation(leverRef, { pivotX: PIVOT_X, pivotY: PIVOT_Y });
 
   const handleColor = isDark ? '#334155' : '#475569';
   const rodColor = isDark ? '#94a3b8' : '#cbd5e1';
   const baseColor = isDark ? '#1e293b' : '#334155';
 
   const fallbackAngle = 75 - value * 90;
-  // Initial transform before the effect takes over
-  const groupProps = { transform: `rotate(${fallbackAngle}, ${PIVOT_X}, ${PIVOT_Y})` };
 
   return (
     <div className="flex flex-col items-start gap-1 w-32 relative group">
@@ -60,7 +36,7 @@ export const HandbrakeLever = ({ value, isDark }: HandbrakeLeverProps) => {
           className="overflow-visible"
         >
           <ellipse cx={PIVOT_X} cy={PIVOT_Y} rx="12" ry="6" fill={baseColor} />
-          <g ref={leverRef} {...groupProps}>
+          <g ref={leverRef} transform={`rotate(${fallbackAngle}, ${PIVOT_X}, ${PIVOT_Y})`}>
             <rect x={PIVOT_X - 4} y="40" width="8" height="70" fill={rodColor} rx="2" />
             <rect x={PIVOT_X - 8} y="10" width="16" height="50" fill={handleColor} rx="4" />
             <rect x={PIVOT_X - 3} y="5" width="6" height="6" fill="#e2e8f0" rx="1" />
