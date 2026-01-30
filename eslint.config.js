@@ -9,7 +9,6 @@ import prettier from 'eslint-config-prettier';
 const COMPLEXITY_WHITELIST = [
   'src/app/components/dashboard/Gauge.tsx',
   'src/app/components/LessonOverlay.tsx',
-  'src/app/components/MainMenu.tsx',
   'src/physics/powertrain.ts',
 ];
 
@@ -20,7 +19,6 @@ const MAX_LINES_WHITELIST = [
   'src/app/components/dashboard/HandbrakeLever.tsx',
   'src/app/components/GameCanvas.tsx',
   'src/app/components/LessonOverlay.tsx',
-  'src/app/components/MainMenu.tsx',
   'src/app/components/UnitTests.tsx',
   'src/physics/chassis.ts',
 ];
