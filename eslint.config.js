@@ -10,7 +10,6 @@ const COMPLEXITY_WHITELIST = [
   'src/app/components/dashboard/Gauge.tsx',
   'src/app/components/LessonOverlay.tsx',
   'src/app/components/MainMenu.tsx',
-  'src/app/hooks/useInputControl.ts',
   'src/physics/powertrain.ts',
 ];
 
@@ -24,7 +23,6 @@ const MAX_LINES_WHITELIST = [
   'src/app/components/LessonOverlay.tsx',
   'src/app/components/MainMenu.tsx',
   'src/app/components/UnitTests.tsx',
-  'src/app/hooks/useInputControl.ts',
   'src/physics/chassis.ts',
 ];
 
