@@ -2,7 +2,6 @@ import React, { useRef, useState, useCallback, useEffect } from 'react';
 
 import { CarConfig } from '../../config/types';
 import { LessonDefinition } from '../../game/lessonTypes';
-import { getSafetyInputs } from '../../game/systems/InputSystem';
 import { LevelData, GameCanvasMode } from '../../game/types';
 import { TIMING_CONSTANTS } from '../constants';
 import { GameLoopProvider, useGameLoopSetter } from '../contexts/GameLoopContext';
@@ -16,6 +15,7 @@ import { useThrottledDashboard } from '../hooks/useThrottledDashboard';
 import { renderService } from '../renderService';
 
 import { Dashboard } from './Dashboard';
+import { useSafeGameInputs } from './game/useSafeGameInputs';
 import { GameInfoPanel } from './GameInfoPanel';
 import { LessonOverlay } from './LessonOverlay';
 
@@ -36,49 +36,18 @@ const GameCanvasContent: React.FC<GameCanvasProps> = (props) => {
   const setGameStateRef = useGameLoopSetter();
   const { inputsRef, consumeTriggers } = useInputControl();
   const [message, setMessage] = useState<string>('');
+  const lessonStatusRef = useRef<string>('idle');
 
-  // Custom Hooks
   useCanvasResize(canvasRef);
   const { fpsRef, updateFps } = useFpsCounter();
   const { dashboardState, updateDashboard } = useThrottledDashboard(level);
 
-  // Track lesson status for input filtering
-  const lessonStatusRef = useRef<string>('idle');
-
-  const getInputs = useCallback(() => {
-    if (
-      activeLesson &&
-      (lessonStatusRef.current === 'success' || lessonStatusRef.current === 'failed')
-    ) {
-      return getSafetyInputs();
-    }
-    return inputsRef.current;
-  }, [activeLesson, inputsRef]);
-
-  const consumeTriggersSafe = useCallback(() => {
-    if (
-      activeLesson &&
-      (lessonStatusRef.current === 'success' || lessonStatusRef.current === 'failed')
-    ) {
-      consumeTriggers(); // Consume to clear but return empty
-      return {
-        toggleEngine: false,
-        shiftUp: false,
-        shiftDown: false,
-        reset: false,
-        toggleHandbrake: false,
-        setVirtualThrottleFull: false,
-        setVirtualThrottleZero: false,
-        setVirtualBrakeFull: false,
-        setVirtualBrakeZero: false,
-        setVirtualClutchFull: false,
-        setVirtualClutchZero: false,
-        setVirtualSteeringLeftFull: false,
-        setVirtualSteeringRightFull: false,
-      };
-    }
-    return consumeTriggers();
-  }, [activeLesson, consumeTriggers]);
+  const { getInputs, consumeTriggersSafe } = useSafeGameInputs({
+    activeLesson: !!activeLesson,
+    lessonStatusRef,
+    inputsRef,
+    consumeTriggers,
+  });
 
   const showMessage = useCallback(
     (msgKey: string) => {
@@ -112,7 +81,6 @@ const GameCanvasContent: React.FC<GameCanvasProps> = (props) => {
     onLessonFinish,
   });
 
-  // Update the ref for input system
   useEffect(() => {
     lessonStatusRef.current = lessonStatus;
   }, [lessonStatus]);
@@ -120,7 +88,6 @@ const GameCanvasContent: React.FC<GameCanvasProps> = (props) => {
   return (
     <div className="relative w-full h-full bg-slate-50 dark:bg-[#0f172a] overflow-hidden cursor-crosshair">
       <canvas ref={canvasRef} className="block touch-none" />
-
       <GameInfoPanel
         level={level}
         activeLesson={activeLesson}
@@ -128,7 +95,6 @@ const GameCanvasContent: React.FC<GameCanvasProps> = (props) => {
         fpsRef={fpsRef}
         message={message}
       />
-
       {activeLesson && lessonState && (
         <LessonOverlay
           lesson={activeLesson}
@@ -138,7 +104,6 @@ const GameCanvasContent: React.FC<GameCanvasProps> = (props) => {
           onExit={() => onExit && onExit()}
         />
       )}
-
       <Dashboard state={dashboardState} config={carConfig} />
     </div>
   );

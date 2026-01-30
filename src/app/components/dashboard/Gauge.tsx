@@ -5,6 +5,7 @@ import { describeArc, mapValueToAngle } from '../../../utils/math';
 
 import { GaugeNeedle } from './GaugeNeedle';
 import { GaugeTicks } from './GaugeTicks';
+import { GaugeValueDisplay } from './GaugeValueDisplay';
 import { GaugeZones, Zone } from './GaugeZones';
 import { useGaugeAnimation } from './useGaugeAnimation';
 
@@ -98,19 +99,13 @@ export const Gauge: React.FC<GaugeProps> = ({
         />
         <GaugeNeedle ref={needleRef} cx={CX} cy={CY} radius={RADIUS} initialAngle={initialAngle} />
       </svg>
-      <div className="absolute top-[60%] flex flex-col items-center pointer-events-none">
-        <span
-          ref={textRef}
-          className="text-2xl font-bold font-mono tracking-tighter drop-shadow-md"
-          style={{ color: textColor }}
-        >
-          {Math.round(value)}
-        </span>
-        <div className="flex flex-col items-center -mt-1">
-          <span className="text-[10px] text-slate-500 font-bold uppercase">{label}</span>
-          <span className="text-[9px] text-slate-500 font-mono">{unit}</span>
-        </div>
-      </div>
+      <GaugeValueDisplay
+        ref={textRef}
+        value={value}
+        label={label}
+        unit={unit}
+        textColor={textColor}
+      />
     </div>
   );
 };
