@@ -9,12 +9,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm install     # 安装依赖
-npm run dev     # 启动开发服务器 (localhost:3000)
-npm run build   # TypeScript 检查 + 生产构建
-```
+npm install          # 安装依赖
+npm run dev          # 启动开发服务器 (localhost:3000)
+npm run build        # TypeScript 检查 + 生产构建
 
-**注意**: 项目没有独立的测试命令。测试通过浏览器内置的 `UnitTests` 组件运行（主菜单 → Tests），测试代码位于 `src/tests/`。
+# 测试
+npm run test         # 启动 Vitest watch 模式
+npm run test:run     # 运行测试（单次）
+npm run test:ci      # CI 模式（含覆盖率，门禁 50%）
+
+# 代码质量
+npm run lint         # ESLint 检查
+npm run lint:fix     # ESLint 自动修复
+npm run format       # Prettier 格式化
+npm run format:check # Prettier 检查
+npm run typecheck    # TypeScript 类型检查
+```
 
 ## Git Workflow
 
@@ -58,9 +68,13 @@ git checkout -b feature/<type>-<description>
 
 合入 develop 前**必须满足以下条件**：
 
-1. **构建通过**: `npm run build` 无错误
-2. **测试通过**: 浏览器运行测试（主菜单 → Tests）全部通过
-3. **用户确认**: 必须获得用户明确允许才能合入
+1. **Lint 通过**: `npm run lint` 无错误
+2. **类型检查通过**: `npm run typecheck` 无错误
+3. **测试通过**: `npm run test:ci` 全部通过（覆盖率 ≥ 50%）
+4. **构建通过**: `npm run build` 无错误
+5. **用户确认**: 必须获得用户明确允许才能合入
+
+**注意**: Git hooks 会在 commit 时自动运行 lint-staged，在 push 时自动运行测试。
 
 #### 4. 合入 develop
 
@@ -171,11 +185,26 @@ const nextState = updatePhysics(state, config, inputs, env, dt);
 
 ## Testing
 
-测试分为两类：
+### Vitest（推荐）
+
+使用 Vitest 运行测试，支持覆盖率检查：
+
+```bash
+npm run test         # watch 模式
+npm run test:run     # 单次运行
+npm run test:ci      # CI 模式（含覆盖率门禁）
+```
+
+测试文件位于 `src/__tests__/`，通过适配器复用 `src/tests/` 中的测试定义。
+
+### 浏览器内测试（调试用）
+
+测试也可通过浏览器内置 UI 运行（主菜单 → Tests），便于开发调试。
+
+### 测试分类
+
 - **Unit Tests** (`src/tests/modules/unit_*.ts`): 测试独立函数（powertrain、chassis、evaluator）
 - **Scenario Tests** (`src/tests/modules/scn_*.ts`): 模拟多帧物理循环验证行为
-
-运行测试：浏览器中打开应用 → 主菜单 → Tests
 
 ## Path Alias
 
