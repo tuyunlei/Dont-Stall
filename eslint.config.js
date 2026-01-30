@@ -15,7 +15,6 @@ const COMPLEXITY_WHITELIST = [
 
 // 函数行数白名单
 const MAX_LINES_WHITELIST = [
-  'src/app/components/ControlsSettings.tsx',
   'src/app/components/Dashboard.tsx',
   'src/app/components/dashboard/Gauge.tsx',
   'src/app/components/dashboard/HandbrakeLever.tsx',

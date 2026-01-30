@@ -20,7 +20,6 @@ const MAX_LINES = 300;
 const WHITELIST = new Set([
   'src/tests/modules/scn_c1.ts', // 测试数据
   'src/physics/chassis.ts', // 物理核心
-  'src/app/components/ControlsSettings.tsx', // 待重构
   'src/game/lessonRuntime.ts', // 状态机
   'src/physics/powertrain.ts', // 物理核心
 ]);
