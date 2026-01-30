@@ -6,16 +6,10 @@ import importPlugin from 'eslint-plugin-import';
 import prettier from 'eslint-config-prettier';
 
 // 圈复杂度白名单
-const COMPLEXITY_WHITELIST = [
-  'src/app/components/dashboard/Gauge.tsx',
-  'src/physics/powertrain.ts',
-];
+const COMPLEXITY_WHITELIST = ['src/physics/powertrain.ts'];
 
 // 函数行数白名单
 const MAX_LINES_WHITELIST = [
-  'src/app/components/Dashboard.tsx',
-  'src/app/components/dashboard/Gauge.tsx',
-  'src/app/components/dashboard/HandbrakeLever.tsx',
   'src/app/components/GameCanvas.tsx',
   'src/app/components/SandboxControls.tsx',
   'src/app/components/TopNavBar.tsx',
