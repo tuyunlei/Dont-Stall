@@ -1,9 +1,10 @@
 import { CarConfig } from '../config/types';
 import { RAD_TO_RPM, lerp } from '../utils/math';
 
-import { CLUTCH_CONSTANTS, ENGINE_CONSTANTS } from './constants';
+import { CLUTCH_CONSTANTS } from './constants';
 import { calculateBrakeTorques } from './modules/brakes';
 import { calculateEngineTorque, calculateIdleThrottle } from './modules/engine';
+import { updateEngineState } from './modules/engineState';
 import { getTotalRatio, calculateEffectiveInertiaRatio } from './modules/transmission';
 import { PhysicsState } from './types';
 
@@ -202,7 +203,6 @@ export const updatePowertrain = (
   dt: number
 ): PowertrainOutput => {
   const { localVelocity, gear, clutchPosition } = state;
-  const isC1 = config.drivetrainMode === 'C1_TRAINER';
 
   // A. Engine Torque Calculation
   const { netTorque: engineTorque, nextIdleIntegral } = computeEngineNetTorque(state, config, dt);
@@ -255,61 +255,24 @@ export const updatePowertrain = (
   );
 
   // G. State Logic (Stall / Ignition)
-  let nextStalled = state.stalled;
-  let nextEngineOn = state.engineOn;
-  let nextStarterActive = state.starterActive;
-
-  // 1. Ignition Check
-  if (nextStarterActive && !nextEngineOn) {
-    const ignitionThreshold =
-      config.engine.starter?.ignitionRPM || ENGINE_CONSTANTS.STALL_RPM_THRESHOLD;
-    if (nextRPM > ignitionThreshold) {
-      nextEngineOn = true;
-      nextStarterActive = false; // Disengage starter
-      nextStalled = false;
-    }
-  }
-
-  // 2. Standard Stall Logic
-  // With Hardcore settings, isLocked remains true even at low RPM.
-  // If RPM drops below critical threshold while locked, we stall.
-  if (nextEngineOn && !nextStalled && nextRPM < ENGINE_CONSTANTS.STALL_RPM_THRESHOLD && isLocked) {
-    nextStalled = true;
-    nextEngineOn = false;
-  }
-
-  // 3. C1 Special: High Gear Idle Stall Logic
-  // If in high gear (>=3), low throttle, and RPM dropping, force stall earlier to prevent infinite cruise
-  if (
-    isC1 &&
-    nextEngineOn &&
-    Math.abs(gear) >= ENGINE_CONSTANTS.HIGH_GEAR_THRESHOLD &&
-    state.throttleInput < 0.05 &&
-    isLocked
-  ) {
-    const idleThreshold = config.engine.idleRPM * ENGINE_CONSTANTS.HIGH_GEAR_IDLE_STALL_RATIO;
-    if (nextRPM < idleThreshold) {
-      nextStalled = true;
-      nextEngineOn = false;
-    }
-  }
-
-  // 4. C1 Special: Reverse Shock Logic
-  // If gear direction opposes motion direction at low speed (high speed blocked by GameLoop), force stall
-  if (isC1 && nextEngineOn && isLocked) {
-    const speedDir = Math.sign(localVelocity.x);
-    const gearDir = Math.sign(gear); // -1 for Reverse
-    if (
-      gearDir !== 0 &&
-      speedDir !== 0 &&
-      gearDir !== speedDir &&
-      Math.abs(localVelocity.x) > ENGINE_CONSTANTS.REVERSE_SHOCK_MIN_SPEED
-    ) {
-      // Severe shock -> immediate stall
-      nextStalled = true;
-      nextEngineOn = false;
-    }
-  }
+  const engineStateResult = updateEngineState(
+    {
+      currentEngineOn: state.engineOn,
+      currentStalled: state.stalled,
+      currentStarterActive: state.starterActive,
+      nextRPM,
+      isLocked,
+      gear,
+      throttleInput: state.throttleInput,
+      localVelocityX: localVelocity.x,
+    },
+    config
+  );
+  const {
+    engineOn: nextEngineOn,
+    stalled: nextStalled,
+    starterActive: nextStarterActive,
+  } = engineStateResult;
 
   // H. Brakes
   const brakes = calculateBrakeTorques(state.brakeInput, state.handbrakeInput, config.brakes);
