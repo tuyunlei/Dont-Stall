@@ -5,15 +5,11 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import importPlugin from 'eslint-plugin-import';
 import prettier from 'eslint-config-prettier';
 
-// 圈复杂度白名单
-const COMPLEXITY_WHITELIST = ['src/physics/powertrain.ts'];
-
-// 函数行数白名单
+// 函数行数白名单（pre-existing tech debt, not part of refactor plan）
 const MAX_LINES_WHITELIST = [
   'src/app/components/SandboxControls.tsx',
   'src/app/components/TopNavBar.tsx',
   'src/physics/chassis.ts',
-  'src/physics/powertrain.ts',
 ];
 
 export default tseslint.config(
@@ -91,13 +87,6 @@ export default tseslint.config(
     files: ['src/app/App.tsx'],
     rules: {
       'import/no-default-export': 'off',
-    },
-  },
-  // 圈复杂度白名单
-  {
-    files: COMPLEXITY_WHITELIST,
-    rules: {
-      complexity: 'off',
     },
   },
   // 函数行数白名单
