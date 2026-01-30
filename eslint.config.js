@@ -10,10 +10,8 @@ const COMPLEXITY_WHITELIST = ['src/physics/powertrain.ts'];
 
 // 函数行数白名单
 const MAX_LINES_WHITELIST = [
-  'src/app/components/GameCanvas.tsx',
   'src/app/components/SandboxControls.tsx',
   'src/app/components/TopNavBar.tsx',
-  'src/app/components/UnitTests.tsx',
   'src/physics/chassis.ts',
   'src/physics/powertrain.ts',
 ];
