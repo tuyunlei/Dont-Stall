@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ControlAction, ControlPreset, DEFAULT_PRESETS, KeyMapping } from '../../config/controls';
 
@@ -6,7 +5,7 @@ interface ControlsContextType {
   activePresetId: string | null;
   currentMapping: KeyMapping;
   presets: ControlPreset[];
-  
+
   applyPreset: (presetId: string) => void;
   updateBinding: (action: ControlAction, keys: string[]) => void;
   saveAsPreset: (name: string) => void;
@@ -21,27 +20,26 @@ const STORAGE_KEY_PRESETS = 'ds_control_presets_v2';
 const STORAGE_KEY_ACTIVE = 'ds_active_mapping_v2';
 const STORAGE_KEY_ACTIVE_ID = 'ds_active_preset_id_v2';
 
+// Helper to load initial state from localStorage
+const loadFromStorage = <T,>(key: string, fallback: T): T => {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export const ControlsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [presets, setPresets] = useState<ControlPreset[]>(DEFAULT_PRESETS);
-  const [activePresetId, setActivePresetId] = useState<string | null>('wasd');
-  // Initialize with a deep copy of the default
-  const [currentMapping, setCurrentMapping] = useState<KeyMapping>(JSON.parse(JSON.stringify(DEFAULT_PRESETS[0].mapping)));
-
-  // Load from local storage on mount
-  useEffect(() => {
-    const savedPresets = localStorage.getItem(STORAGE_KEY_PRESETS);
-    const savedActiveId = localStorage.getItem(STORAGE_KEY_ACTIVE_ID);
-    const savedMapping = localStorage.getItem(STORAGE_KEY_ACTIVE);
-
-    if (savedPresets) {
-      setPresets(JSON.parse(savedPresets));
-    }
-
-    if (savedMapping) {
-      setCurrentMapping(JSON.parse(savedMapping));
-      setActivePresetId(savedActiveId || null);
-    }
-  }, []);
+  const [presets, setPresets] = useState<ControlPreset[]>(() =>
+    loadFromStorage(STORAGE_KEY_PRESETS, DEFAULT_PRESETS)
+  );
+  const [activePresetId, setActivePresetId] = useState<string | null>(() =>
+    loadFromStorage(STORAGE_KEY_ACTIVE_ID, 'wasd')
+  );
+  const [currentMapping, setCurrentMapping] = useState<KeyMapping>(() =>
+    loadFromStorage(STORAGE_KEY_ACTIVE, JSON.parse(JSON.stringify(DEFAULT_PRESETS[0].mapping)))
+  );
 
   // Save changes to local storage
   useEffect(() => {
@@ -51,14 +49,14 @@ export const ControlsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(currentMapping));
     if (activePresetId) {
-        localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activePresetId);
+      localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activePresetId);
     } else {
-        localStorage.removeItem(STORAGE_KEY_ACTIVE_ID);
+      localStorage.removeItem(STORAGE_KEY_ACTIVE_ID);
     }
   }, [currentMapping, activePresetId]);
 
   const applyPreset = (presetId: string) => {
-    const preset = presets.find(p => p.id === presetId);
+    const preset = presets.find((p) => p.id === presetId);
     if (preset) {
       setCurrentMapping(JSON.parse(JSON.stringify(preset.mapping)));
       setActivePresetId(presetId);
@@ -66,9 +64,9 @@ export const ControlsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const updateBinding = (action: ControlAction, keys: string[]) => {
-    setCurrentMapping(prev => ({
+    setCurrentMapping((prev) => ({
       ...prev,
-      [action]: keys
+      [action]: keys,
     }));
     // When modified, we are no longer on a strictly defined preset
     setActivePresetId(null);
@@ -80,42 +78,44 @@ export const ControlsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       id: newId,
       name,
       mapping: JSON.parse(JSON.stringify(currentMapping)),
-      isCustom: true
+      isCustom: true,
     };
-    setPresets(prev => [...prev, newPreset]);
+    setPresets((prev) => [...prev, newPreset]);
     setActivePresetId(newId);
   };
 
   const deletePreset = (id: string) => {
-    setPresets(prev => prev.filter(p => p.id !== id));
+    setPresets((prev) => prev.filter((p) => p.id !== id));
     if (activePresetId === id) {
-       // If deleting active preset, keep mapping but clear ID (it becomes 'custom')
-       setActivePresetId(null);
+      // If deleting active preset, keep mapping but clear ID (it becomes 'custom')
+      setActivePresetId(null);
     }
   };
 
   const resetToDefault = () => {
-      setPresets(DEFAULT_PRESETS);
-      applyPreset('wasd');
+    setPresets(DEFAULT_PRESETS);
+    applyPreset('wasd');
   };
 
   const getFirstKeyForAction = (action: ControlAction): string => {
-      const keys = currentMapping[action];
-      return keys && keys.length > 0 ? keys[0] : '?';
+    const keys = currentMapping[action];
+    return keys && keys.length > 0 ? keys[0] : '?';
   };
 
   return (
-    <ControlsContext.Provider value={{ 
-      activePresetId, 
-      currentMapping, 
-      presets, 
-      applyPreset, 
-      updateBinding, 
-      saveAsPreset,
-      deletePreset,
-      resetToDefault,
-      getFirstKeyForAction
-    }}>
+    <ControlsContext.Provider
+      value={{
+        activePresetId,
+        currentMapping,
+        presets,
+        applyPreset,
+        updateBinding,
+        saveAsPreset,
+        deletePreset,
+        resetToDefault,
+        getFirstKeyForAction,
+      }}
+    >
       {children}
     </ControlsContext.Provider>
   );
