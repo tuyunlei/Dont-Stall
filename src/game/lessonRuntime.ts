@@ -117,13 +117,26 @@ export class LessonRuntime {
     }
   }
 
-  public update(dt: number, telemetry: TelemetrySnapshot, events: GameEvent[] = []) {
+  public update(dt: number, telemetry: TelemetrySnapshot, events: GameEvent[] = []): void {
     if (this.status !== 'running') return;
 
     const dtMs = dt * 1000;
     this.elapsedMs += dtMs;
 
-    // 0. Update Statistics
+    this.updateStatistics(telemetry, events);
+
+    if (this.checkFailureConditions(telemetry, events)) return;
+
+    const requiredObjectivesDone = this.checkObjectives(telemetry, events, dtMs);
+
+    this.checkHints(telemetry, events, dtMs);
+
+    if (this.shouldSucceed(requiredObjectivesDone)) {
+      this.succeedLesson();
+    }
+  }
+
+  private updateStatistics(telemetry: TelemetrySnapshot, events: GameEvent[]): void {
     // Stall detection (Rising Edge)
     if (telemetry.stalled && !this.wasStalled) {
       this.stallCount++;
@@ -135,16 +148,23 @@ export class LessonRuntime {
     if (collisionsInFrame > 0) {
       this.collisionCount += collisionsInFrame;
     }
+  }
 
-    // 1. Check Failure Conditions (Priority High)
+  private checkFailureConditions(telemetry: TelemetrySnapshot, events: GameEvent[]): boolean {
     for (const failCond of this.lesson.failConditions) {
       if (evaluateCondition(failCond, telemetry, events)) {
         this.failLesson('condition_violated');
-        return;
+        return true;
       }
     }
+    return false;
+  }
 
-    // 2. Check Objectives
+  private checkObjectives(
+    telemetry: TelemetrySnapshot,
+    events: GameEvent[],
+    dtMs: number
+  ): boolean {
     let requiredObjectivesDone = true;
 
     this.lesson.objectives.forEach((obj) => {
@@ -176,47 +196,52 @@ export class LessonRuntime {
       }
     });
 
-    // 3. Check Hints
-    if (this.lesson.hints) {
-      this.lesson.hints.forEach((hint) => {
-        const hState = this.hintStates.get(hint.id);
-        if (!hState) return;
+    return requiredObjectivesDone;
+  }
 
-        // If 'once' is true and already triggered, skip
-        if (hint.once && hState.hasTriggered) return;
+  private checkHints(telemetry: TelemetrySnapshot, events: GameEvent[], dtMs: number): void {
+    if (!this.lesson.hints) return;
 
-        const isMet = evaluateCondition(hint.trigger, telemetry, events);
-        if (isMet) {
-          hState.currentHoldMs += dtMs;
-          // Trigger if hold time exceeded AND not currently triggered (debounce/latch)
-          if (hState.currentHoldMs >= hint.delayMs && !hState.hasTriggered) {
-            this.callbacks.onHintTriggered(hint.messageKey);
-            hState.hasTriggered = true;
-          }
-        } else {
-          hState.currentHoldMs = 0;
-          // If not 'once', reset trigger state so it can fire again next time condition is met
-          if (!hint.once) {
-            hState.hasTriggered = false;
-          }
+    this.lesson.hints.forEach((hint) => {
+      const hState = this.hintStates.get(hint.id);
+      if (!hState) return;
+
+      // If 'once' is true and already triggered, skip
+      if (hint.once && hState.hasTriggered) return;
+
+      const isMet = evaluateCondition(hint.trigger, telemetry, events);
+      if (isMet) {
+        hState.currentHoldMs += dtMs;
+        // Trigger if hold time exceeded AND not currently triggered (debounce/latch)
+        if (hState.currentHoldMs >= hint.delayMs && !hState.hasTriggered) {
+          this.callbacks.onHintTriggered(hint.messageKey);
+          hState.hasTriggered = true;
         }
-      });
-    }
-
-    // 4. Check Lesson Success Logic
-    if (requiredObjectivesDone) {
-      // In EXAM mode, we must verify the score meets the requirement
-      if (this.lesson.mode === 'EXAM') {
-        const currentScore = this.calculateScoreValue();
-        const passingScore = this.lesson.scoring?.passingScore ?? 0;
-
-        if (currentScore < passingScore) {
-          this.failLesson('score_too_low', { score: currentScore, passingScore });
-          return;
+      } else {
+        hState.currentHoldMs = 0;
+        // If not 'once', reset trigger state so it can fire again next time condition is met
+        if (!hint.once) {
+          hState.hasTriggered = false;
         }
       }
-      this.succeedLesson();
+    });
+  }
+
+  private shouldSucceed(requiredObjectivesDone: boolean): boolean {
+    if (!requiredObjectivesDone) return false;
+
+    // In EXAM mode, we must verify the score meets the requirement
+    if (this.lesson.mode === 'EXAM') {
+      const currentScore = this.calculateScoreValue();
+      const passingScore = this.lesson.scoring?.passingScore ?? 0;
+
+      if (currentScore < passingScore) {
+        this.failLesson('score_too_low', { score: currentScore, passingScore });
+        return false;
+      }
     }
+
+    return true;
   }
 
   private calculateScoreValue(): number {
