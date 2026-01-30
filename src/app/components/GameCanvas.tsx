@@ -1,21 +1,23 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
+
 import { CarConfig } from '../../config/types';
-import { LevelData, GameCanvasMode } from '../../game/types';
 import { LessonDefinition } from '../../game/lessonTypes';
-import { renderService } from '../renderService';
-import { Dashboard } from './Dashboard';
-import { useInputControl } from '../hooks/useInputControl';
-import { useGameLoop } from '../hooks/useGameLoop';
-import { useLessonRuntime } from '../hooks/useLessonRuntime';
+import { getSafetyInputs } from '../../game/systems/InputSystem';
+import { LevelData, GameCanvasMode } from '../../game/types';
+import { TIMING_CONSTANTS } from '../constants';
+import { GameLoopProvider, useGameLoopSetter } from '../contexts/GameLoopContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { useCanvasResize } from '../hooks/useCanvasResize';
 import { useFpsCounter } from '../hooks/useFpsCounter';
+import { useGameLoop } from '../hooks/useGameLoop';
+import { useInputControl } from '../hooks/useInputControl';
+import { useLessonRuntime } from '../hooks/useLessonRuntime';
 import { useThrottledDashboard } from '../hooks/useThrottledDashboard';
-import { GameLoopProvider, useGameLoopSetter } from '../contexts/GameLoopContext';
-import { getSafetyInputs } from '../../game/systems/InputSystem';
-import { LessonOverlay } from './LessonOverlay';
+import { renderService } from '../renderService';
+
+import { Dashboard } from './Dashboard';
 import { GameInfoPanel } from './GameInfoPanel';
-import { useLanguage } from '../contexts/LanguageContext';
-import { TIMING_CONSTANTS } from '../constants';
+import { LessonOverlay } from './LessonOverlay';
 
 interface GameCanvasProps {
   level: LevelData;

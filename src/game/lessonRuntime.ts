@@ -1,8 +1,8 @@
-import { LessonDefinition, LessonResult, ScoringDefinition } from './lessonTypes';
-import { TelemetrySnapshot } from './telemetry';
-import { GameEvent } from './events';
 import { evaluateCondition } from './conditionEvaluator';
 import { SCORING_CONSTANTS } from './constants';
+import { GameEvent } from './events';
+import { LessonDefinition, LessonResult, ScoringDefinition } from './lessonTypes';
+import { TelemetrySnapshot } from './telemetry';
 
 export type LessonRuntimeStatus = 'idle' | 'running' | 'success' | 'failed';
 export type ObjectiveStatus = 'pending' | 'completed';

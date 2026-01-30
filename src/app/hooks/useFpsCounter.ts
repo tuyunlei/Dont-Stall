@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+
 import { TIMING_CONSTANTS } from '../constants';
 
 export function useFpsCounter() {

@@ -1,6 +1,7 @@
 import React from 'react';
-import { LessonDefinition } from '../../game/lessonTypes';
+
 import { LessonRuntimeState } from '../../game/lessonRuntime';
+import { LessonDefinition } from '../../game/lessonTypes';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface LessonOverlayProps {

@@ -1,10 +1,11 @@
-import { PhysicsState, InputState } from '../../physics/types';
 import { CarConfig } from '../../config/types';
-import { EnvironmentConfig, MapObject } from '../types';
-import { updatePhysics } from '../../physics/physicsEngine';
-import { checkCollisions, CollisionResult } from '../collision';
-import { TriggerState } from './InputSystem';
 import { createResetState } from '../../physics/factory';
+import { updatePhysics } from '../../physics/physicsEngine';
+import { PhysicsState, InputState } from '../../physics/types';
+import { checkCollisions, CollisionResult } from '../collision';
+import { EnvironmentConfig, MapObject } from '../types';
+
+import { TriggerState } from './InputSystem';
 
 export interface VehicleLogicResult {
   state: PhysicsState;

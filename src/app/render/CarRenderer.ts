@@ -1,8 +1,9 @@
-import { IRenderer, RendererContext } from './types';
-import { PhysicsState } from '../../physics/types';
 import { CarConfig } from '../../config/types';
-import { MapObject } from '../../game/types';
 import { PX_PER_METER } from '../../game/constants';
+import { MapObject } from '../../game/types';
+import { PhysicsState } from '../../physics/types';
+
+import { IRenderer, RendererContext } from './types';
 
 export class CarRenderer implements IRenderer {
   render(ctx: RendererContext, state: PhysicsState, config: CarConfig, _objects: MapObject[]) {

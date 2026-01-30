@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
-import { useLanguage } from '../../contexts/LanguageContext';
+
 import { useGameLoopState } from '../../contexts/GameLoopContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface HandbrakeLeverProps {
   value: number; // Low-freq fallback

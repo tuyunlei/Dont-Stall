@@ -1,7 +1,8 @@
 import React, { useRef, useEffect } from 'react';
-import { useLanguage } from '../../contexts/LanguageContext';
+
 import { lerp } from '../../../utils/math';
 import { useGameLoopState } from '../../contexts/GameLoopContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface SteeringWheelDisplayProps {
   angle: number; // Low-freq fallback

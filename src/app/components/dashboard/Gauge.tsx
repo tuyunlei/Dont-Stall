@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { describeArc, mapValueToAngle, polarToCartesian, lerp } from '../../../utils/math';
+
 import { PhysicsState } from '../../../physics/types';
+import { describeArc, mapValueToAngle, polarToCartesian, lerp } from '../../../utils/math';
 import { useGameLoopState } from '../../contexts/GameLoopContext';
 
 interface Zone {

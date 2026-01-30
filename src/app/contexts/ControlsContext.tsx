@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+
 import { ControlAction, ControlPreset, DEFAULT_PRESETS, KeyMapping } from '../../config/controls';
 
 interface ControlsContextType {

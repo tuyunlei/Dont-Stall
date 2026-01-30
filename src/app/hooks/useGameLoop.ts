@@ -1,10 +1,11 @@
 import React, { useRef, useEffect, useCallback } from 'react';
-import { PhysicsState, InputState } from '../../physics/types';
+
 import { CarConfig } from '../../config/types';
-import { LevelData } from '../../game/types';
 import { GameLoop } from '../../game/GameLoop';
-import { createInitialState } from '../../physics/factory';
 import { TriggerState } from '../../game/systems/InputSystem';
+import { LevelData } from '../../game/types';
+import { createInitialState } from '../../physics/factory';
+import { PhysicsState, InputState } from '../../physics/types';
 
 export interface GameLoopCallbacks {
   onTick: (state: PhysicsState) => void;

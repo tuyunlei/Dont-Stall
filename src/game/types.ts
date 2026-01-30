@@ -1,4 +1,3 @@
-
 import { Vector2 } from '../physics/types';
 
 export interface MapObject {
@@ -29,18 +28,9 @@ export interface LevelData {
 
 export enum GameMode {
   LEVELS = 'LEVELS',
-  SANDBOX = 'SANDBOX'
+  SANDBOX = 'SANDBOX',
 }
 
 // Extended types for UI state management
 export type AppGameMode = GameMode | 'LESSON';
 export type GameCanvasMode = GameMode | 'LESSON';
-
-// Type Guard
-export function isValidGameCanvasMode(value: unknown): value is GameCanvasMode {
-    return (
-        value === GameMode.LEVELS ||
-        value === GameMode.SANDBOX ||
-        value === 'LESSON'
-    );
-}

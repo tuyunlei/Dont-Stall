@@ -1,7 +1,8 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
-import { LessonDefinition } from '../../game/lessonTypes';
-import { LessonRuntime, LessonRuntimeState, LessonRuntimeStatus } from '../../game/lessonRuntime';
+
 import { GameLoop } from '../../game/GameLoop';
+import { LessonRuntime, LessonRuntimeState, LessonRuntimeStatus } from '../../game/lessonRuntime';
+import { LessonDefinition } from '../../game/lessonTypes';
 import { createInitialState } from '../../physics/factory';
 import { Vector2 } from '../../physics/types';
 import { TIMING_CONSTANTS } from '../constants';

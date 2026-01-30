@@ -1,7 +1,8 @@
 import { describe, test } from 'vitest';
-import { TestDefinition } from '../tests/types';
-import { UnitContext, ScenarioContext } from '../tests/context';
+
 import { DEFAULT_CAR_CONFIG } from '../config/cars';
+import { UnitContext, ScenarioContext } from '../tests/context';
+import { TestDefinition } from '../tests/types';
 
 /**
  * 将现有测试定义适配到 Vitest 框架

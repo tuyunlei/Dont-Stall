@@ -1,7 +1,8 @@
 import { ChassisConfig, FeelConfig } from '../config/types';
-import { PhysicsState, StoppingState, EnvironmentConfig } from './types';
 import { smoothstep, clamp, softSaturation, lowpass, limitVector } from '../utils/math';
+
 import { PHYSICS_CONSTANTS, STOPPING_CONSTANTS, TIRE_CONSTANTS } from './constants';
+import { PhysicsState, StoppingState, EnvironmentConfig } from './types';
 
 export interface ChassisForces {
   driveForce: number;

@@ -1,7 +1,7 @@
-
 import React, { createContext, useContext, useState } from 'react';
-import { zhCN } from '../../locales/zh-CN';
+
 import { enUS } from '../../locales/en-US';
+import { zhCN } from '../../locales/zh-CN';
 
 type Language = 'zh-CN' | 'en-US';
 

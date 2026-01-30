@@ -1,10 +1,11 @@
-import { PhysicsState } from '../physics/types';
 import { CarConfig } from '../config/types';
-import { MapObject } from '../game/types';
 import { PX_PER_METER } from '../game/constants';
+import { MapObject } from '../game/types';
+import { PhysicsState } from '../physics/types';
+
+import { CarRenderer } from './render/CarRenderer';
 import { GridRenderer } from './render/GridRenderer';
 import { MapRenderer } from './render/MapRenderer';
-import { CarRenderer } from './render/CarRenderer';
 import { IRenderer } from './render/types';
 
 export class RenderService {

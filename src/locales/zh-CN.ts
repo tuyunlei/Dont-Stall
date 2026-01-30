@@ -1,10 +1,9 @@
-
 import { app } from './zh-CN/app';
-import { dashboard } from './zh-CN/dashboard';
-import { sandbox } from './zh-CN/sandbox';
-import { levels } from './zh-CN/levels';
-import { tests } from './zh-CN/tests';
 import { courses } from './zh-CN/courses';
+import { dashboard } from './zh-CN/dashboard';
+import { levels } from './zh-CN/levels';
+import { sandbox } from './zh-CN/sandbox';
+import { tests } from './zh-CN/tests';
 
 export const zhCN = {
   ...app,
@@ -12,5 +11,5 @@ export const zhCN = {
   ...sandbox,
   ...levels,
   ...tests,
-  ...courses
+  ...courses,
 };

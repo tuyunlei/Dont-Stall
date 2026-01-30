@@ -1,28 +1,31 @@
 import { CarConfig } from '../config/types';
-import { PhysicsState, InputState } from '../physics/types';
 import { EnvironmentConfig } from '../game/types';
-import { TestLogEntry, LogData, LocalizationParams, ITestContext } from './types';
-import { updatePhysics } from '../physics/physicsEngine';
 import { createInitialState } from '../physics/factory';
+import { updatePhysics } from '../physics/physicsEngine';
+import { PhysicsState, InputState } from '../physics/types';
+
+import { TestLogEntry, LogData, LocalizationParams, ITestContext } from './types';
 
 export class UnitContext implements ITestContext {
-    public logs: TestLogEntry[] = [];
-    public testId: string;
-    
-    constructor(testId: string) { this.testId = testId; }
-    
-    log(message: string, data?: LogData, l10n?: LocalizationParams) { 
-        this.logs.push({ frame: 0, type: 'info', message, data, l10n }); 
+  public logs: TestLogEntry[] = [];
+  public testId: string;
+
+  constructor(testId: string) {
+    this.testId = testId;
+  }
+
+  log(message: string, data?: LogData, l10n?: LocalizationParams) {
+    this.logs.push({ frame: 0, type: 'info', message, data, l10n });
+  }
+
+  assert(condition: boolean, message: string, data?: LogData, l10n?: LocalizationParams) {
+    if (condition) {
+      this.logs.push({ frame: 0, type: 'pass', message: `PASS: ${message}`, data, l10n });
+    } else {
+      this.logs.push({ frame: 0, type: 'fail', message: `FAIL: ${message}`, data, l10n });
+      throw new Error(message);
     }
-    
-    assert(condition: boolean, message: string, data?: LogData, l10n?: LocalizationParams) {
-        if (condition) {
-            this.logs.push({ frame: 0, type: 'pass', message: `PASS: ${message}`, data, l10n });
-        } else { 
-            this.logs.push({ frame: 0, type: 'fail', message: `FAIL: ${message}`, data, l10n }); 
-            throw new Error(message); 
-        }
-    }
+  }
 }
 
 export class ScenarioContext implements ITestContext {
@@ -40,8 +43,8 @@ export class ScenarioContext implements ITestContext {
     // Use the factory to create a consistent initial state
     this.state = createInitialState({ x: 0, y: 0 }, 0);
     // Overrides for specific test needs
-    this.state.clutchPosition = 1.0; 
-    
+    this.state.clutchPosition = 1.0;
+
     // Ensure handbrake is off for standard driving tests (unless the test explicitly engages it)
     // Most scenarios assume the car is ready to drive.
     this.state.handbrakeInput = 0;
@@ -53,19 +56,19 @@ export class ScenarioContext implements ITestContext {
   }
 
   action(message: string, l10n?: LocalizationParams) {
-      this.logs.push({ frame: this.frame, type: 'action', message, l10n });
+    this.logs.push({ frame: this.frame, type: 'action', message, l10n });
   }
 
   // Helper to extract key state for logs
   get snapshot() {
-      return {
-          rpm: Math.round(this.state.rpm),
-          speed: this.state.speedKmh.toFixed(1),
-          vx: this.state.localVelocity.x.toFixed(2),
-          gear: this.state.gear,
-          clutch: this.state.isClutchLocked ? 'LOCKED' : 'SLIP',
-          brake: this.state.brakeInput.toFixed(2)
-      };
+    return {
+      rpm: Math.round(this.state.rpm),
+      speed: this.state.speedKmh.toFixed(1),
+      vx: this.state.localVelocity.x.toFixed(2),
+      gear: this.state.gear,
+      clutch: this.state.isClutchLocked ? 'LOCKED' : 'SLIP',
+      brake: this.state.brakeInput.toFixed(2),
+    };
   }
 
   simulate(frames: number, inputs: Partial<InputState>) {
@@ -81,9 +84,21 @@ export class ScenarioContext implements ITestContext {
     // If data is not provided, fallback to snapshot
     const logData = data || this.snapshot;
     if (condition) {
-      this.logs.push({ frame: this.frame, type: 'pass', message: `PASS: ${message}`, data: logData, l10n });
+      this.logs.push({
+        frame: this.frame,
+        type: 'pass',
+        message: `PASS: ${message}`,
+        data: logData,
+        l10n,
+      });
     } else {
-      this.logs.push({ frame: this.frame, type: 'fail', message: `FAIL: ${message}`, data: logData, l10n });
+      this.logs.push({
+        frame: this.frame,
+        type: 'fail',
+        message: `FAIL: ${message}`,
+        data: logData,
+        l10n,
+      });
       throw new Error(message);
     }
   }

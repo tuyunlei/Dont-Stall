@@ -1,9 +1,10 @@
 import { useState, useRef, useCallback } from 'react';
-import { PhysicsState } from '../../physics/types';
+
+import { GameLoop } from '../../game/GameLoop';
 import { LevelData } from '../../game/types';
 import { createInitialState } from '../../physics/factory';
+import { PhysicsState } from '../../physics/types';
 import { TIMING_CONSTANTS } from '../constants';
-import { GameLoop } from '../../game/GameLoop';
 
 export function useThrottledDashboard(level: LevelData) {
   const [dashboardState, setDashboardState] = useState<PhysicsState>(() =>

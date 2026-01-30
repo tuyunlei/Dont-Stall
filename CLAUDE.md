@@ -24,6 +24,12 @@ npm run lint:fix     # ESLint 自动修复
 npm run format       # Prettier 格式化
 npm run format:check # Prettier 检查
 npm run typecheck    # TypeScript 类型检查
+
+# 架构约束
+npm run dep:check    # 依赖方向检查
+npm run lint:size    # 文件大小检查
+npm run lint:dead    # Dead code 检测
+npm run lint:arch    # 完整架构检查（上述三项）
 ```
 
 ## Git Workflow
@@ -74,7 +80,7 @@ git checkout -b feature/<type>-<description>
 4. **构建通过**: `npm run build` 无错误
 5. **用户确认**: 必须获得用户明确允许才能合入
 
-**注意**: Git hooks 会在 commit 时自动运行 lint-staged，在 push 时自动运行测试。
+**注意**: Git hooks 会在 commit 时自动运行 lint-staged，在 push 时自动运行测试和架构检查。
 
 #### 4. 合入 develop
 
@@ -165,6 +171,35 @@ src/
 - `CarRenderer`: 车辆绘制（支持转向轮可视化）
 - `MapRenderer`: 场地元素（墙、停车位、锥桶）
 - `GridRenderer`: 背景网格
+
+## Architecture Constraints
+
+项目使用自动化工具强制执行以下架构约束：
+
+### 依赖方向约束
+
+| 模块 | 允许依赖 | 禁止依赖 |
+|------|----------|----------|
+| `physics/` | config/, utils/ | app/, game/ |
+| `game/` | physics/, config/, utils/ | app/ |
+| `config/` | game/lessonTypes (仅类型) | app/, physics/ |
+| `utils/` | （无） | 所有其他层 |
+
+工具：dependency-cruiser（`npm run dep:check`）
+
+### 代码复杂度约束
+
+| 约束类型 | 阈值 | 工具 |
+|----------|------|------|
+| 文件大小 | 300 行 | check-file-size.js |
+| 圈复杂度 | 15 | ESLint complexity |
+| 函数行数 | 80 行 | ESLint max-lines-per-function |
+| no-any | error | ESLint @typescript-eslint/no-explicit-any |
+| no-default-export | error | ESLint import/no-default-export |
+| import 排序 | 分组 + 字母序 | ESLint import/order |
+| Dead code | 未使用导出/文件 | knip |
+
+白名单配置位于 `eslint.config.js` 和 `scripts/check-file-size.js`。
 
 ## Key Patterns
 
