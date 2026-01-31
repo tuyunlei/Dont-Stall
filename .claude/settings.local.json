@@ -23,7 +23,14 @@
       "Bash(npm run test:ci:*)",
       "Bash(npm run typecheck:*)",
       "Bash(npm run build:*)",
-      "Bash(npm run format:check:*)"
+      "Bash(npm run format:check:*)",
+      "Bash(npx eslint:*)",
+      "Bash(npm run dep:check:*)",
+      "Bash(npm run lint:size:*)",
+      "Bash(npm run lint:dead:*)",
+      "Bash(npm run lint:fix:*)",
+      "Bash(npm run lint:arch:*)",
+      "Bash(npx knip)"
     ],
     "deny": [],
     "ask": []
