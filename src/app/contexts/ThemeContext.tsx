@@ -1,7 +1,6 @@
-
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-type Theme = 'light' | 'dark' | 'auto';
+export type Theme = 'light' | 'dark' | 'auto';
 
 interface ThemeContextType {
   theme: Theme;
@@ -22,29 +21,29 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     localStorage.setItem('theme', theme);
     const root = window.document.documentElement;
-    
-    const applyTheme = () => {
-        let effectiveDark = false;
-        if (theme === 'auto') {
-            effectiveDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        } else {
-            effectiveDark = theme === 'dark';
-        }
-        
-        setIsDark(effectiveDark);
 
-        if (effectiveDark) {
-            root.classList.add('dark');
-        } else {
-            root.classList.remove('dark');
-        }
+    const applyTheme = () => {
+      let effectiveDark = false;
+      if (theme === 'auto') {
+        effectiveDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } else {
+        effectiveDark = theme === 'dark';
+      }
+
+      setIsDark(effectiveDark);
+
+      if (effectiveDark) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
     };
 
     applyTheme();
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = () => {
-        if (theme === 'auto') applyTheme();
+      if (theme === 'auto') applyTheme();
     };
 
     mediaQuery.addEventListener('change', handleChange);
@@ -52,9 +51,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, isDark }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, setTheme, isDark }}>{children}</ThemeContext.Provider>
   );
 };
 

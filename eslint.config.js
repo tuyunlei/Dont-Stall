@@ -5,13 +5,6 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import importPlugin from 'eslint-plugin-import';
 import prettier from 'eslint-config-prettier';
 
-// 函数行数白名单（pre-existing tech debt, not part of refactor plan）
-const MAX_LINES_WHITELIST = [
-  'src/app/components/SandboxControls.tsx',
-  'src/app/components/TopNavBar.tsx',
-  'src/physics/chassis.ts',
-];
-
 export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'coverage', 'scripts'] },
   {
@@ -87,13 +80,6 @@ export default tseslint.config(
     files: ['src/app/App.tsx'],
     rules: {
       'import/no-default-export': 'off',
-    },
-  },
-  // 函数行数白名单
-  {
-    files: MAX_LINES_WHITELIST,
-    rules: {
-      'max-lines-per-function': 'off',
     },
   },
   // 测试文件放宽限制
