@@ -28,22 +28,57 @@ const computeLoadDistribution = (
   };
 };
 
-const applyStopState = (
-  state: Partial<PhysicsState>,
-  stoppingState: StoppingState
+const createStoppedState = (
+  state: PhysicsState,
+  stopState: StoppingState,
+  stopTimer: number
+): Partial<PhysicsState> => ({
+  velocity: { x: 0, y: 0 },
+  localVelocity: { x: 0, y: 0 },
+  heading: state.heading,
+  position: state.position,
+  angularVelocity: 0,
+  speedKmh: 0,
+  stoppingState: stopState,
+  stopTimer,
+  lastAx: 0,
+  lastAy: 0,
+});
+
+interface MotionOutput {
+  vx: number;
+  vy: number;
+  r: number;
+  ax: number;
+  ay: number;
+}
+
+const buildDynamicState = (
+  state: PhysicsState,
+  blended: { vx: number; vy: number; r: number },
+  motion: MotionOutput,
+  stopState: StoppingState,
+  stopTimer: number,
+  dt: number
 ): Partial<PhysicsState> => {
-  if (stoppingState === StoppingState.STOPPED) {
-    return {
-      ...state,
-      velocity: { x: 0, y: 0 },
-      localVelocity: { x: 0, y: 0 },
-      angularVelocity: 0,
-      speedKmh: 0,
-      lastAx: 0,
-      lastAy: 0,
-    };
-  }
-  return state;
+  const next_heading = state.heading + blended.r * dt;
+  const cosH = Math.cos(next_heading);
+  const sinH = Math.sin(next_heading);
+  const world_vx = blended.vx * cosH - blended.vy * sinH;
+  const world_vy = blended.vx * sinH + blended.vy * cosH;
+
+  return {
+    velocity: { x: world_vx, y: world_vy },
+    localVelocity: { x: blended.vx, y: blended.vy },
+    heading: next_heading,
+    angularVelocity: blended.r,
+    position: { x: state.position.x + world_vx * dt, y: state.position.y + world_vy * dt },
+    speedKmh: blended.vx * 3.6,
+    stoppingState: stopState,
+    stopTimer,
+    lastAx: motion.ax,
+    lastAy: motion.ay,
+  };
 };
 
 export const updateChassisDynamics = (
@@ -75,17 +110,7 @@ export const updateChassisDynamics = (
   );
 
   if (nextStopState === StoppingState.STOPPED) {
-    return applyStopState(
-      {
-        velocity: state.velocity,
-        localVelocity: state.localVelocity,
-        heading,
-        position: state.position,
-        stoppingState: nextStopState,
-        stopTimer: nextStopTimer,
-      },
-      nextStopState
-    );
+    return createStoppedState(state, nextStopState, nextStopTimer);
   }
 
   const forces = computeTireForces(
@@ -97,16 +122,16 @@ export const updateChassisDynamics = (
     config,
     nextStopState
   );
-
+  const pose = {
+    vx: localVelocity.x,
+    vy: localVelocity.y,
+    r: angularVelocity,
+    heading,
+    x: state.position.x,
+    y: state.position.y,
+  };
   const motion = integrateMotion(
-    {
-      vx: localVelocity.x,
-      vy: localVelocity.y,
-      r: angularVelocity,
-      heading,
-      x: state.position.x,
-      y: state.position.y,
-    },
+    pose,
     forces,
     loads,
     steerAngle,
@@ -114,7 +139,6 @@ export const updateChassisDynamics = (
     config,
     dt
   );
-
   const blended = blendKinematics(
     { vx: motion.vx, vy: motion.vy, r: motion.r },
     steerAngle,
@@ -122,22 +146,5 @@ export const updateChassisDynamics = (
     feel
   );
 
-  const next_heading = heading + blended.r * dt;
-  const cosH = Math.cos(next_heading);
-  const sinH = Math.sin(next_heading);
-  const world_vx = blended.vx * cosH - blended.vy * sinH;
-  const world_vy = blended.vx * sinH + blended.vy * cosH;
-
-  return {
-    velocity: { x: world_vx, y: world_vy },
-    localVelocity: { x: blended.vx, y: blended.vy },
-    heading: next_heading,
-    angularVelocity: blended.r,
-    position: { x: state.position.x + world_vx * dt, y: state.position.y + world_vy * dt },
-    speedKmh: blended.vx * 3.6,
-    stoppingState: nextStopState,
-    stopTimer: nextStopTimer,
-    lastAx: motion.ax,
-    lastAy: motion.ay,
-  };
+  return buildDynamicState(state, blended, motion, nextStopState, nextStopTimer, dt);
 };
