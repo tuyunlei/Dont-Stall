@@ -141,6 +141,11 @@ src/
 2. **Powertrain** (`powertrain.ts`): 发动机扭矩、离合器状态机（LOCKED/SLIPPING/DISCONNECTED）、变速箱
 3. **Chassis** (`chassis.ts`): 轮胎力学、载荷转移、停车状态机（MOVING/STOPPING/STOPPED）
 
+**模块化子目录** (`physics/modules/`):
+- `engine.ts`, `engineState.ts`: 发动机状态逻辑
+- `transmission.ts`, `brakes.ts`: 变速箱和制动
+- `tireForces.ts`, `motionIntegration.ts`, `stoppingState.ts`: 底盘子系统
+
 关键设计文档：`docs/physics_design.md`
 
 ### 游戏循环 (`src/game/GameLoop.ts`)
@@ -199,7 +204,7 @@ src/
 | import 排序 | 分组 + 字母序 | ESLint import/order |
 | Dead code | 未使用导出/文件 | knip |
 
-白名单配置位于 `eslint.config.js` 和 `scripts/check-file-size.js`。
+所有约束均无白名单例外。
 
 ## Key Patterns
 
